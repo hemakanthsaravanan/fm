@@ -1,0 +1,11 @@
+/* Module 5: Agricultural Resource Management Styles */
+
+.low-stock-badge {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    font-weight: 600;
+    font-size: 0.76rem;
+    padding: 0.28rem 0.55rem;
+    border-radius: 50rem;
+}

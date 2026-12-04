@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${systemTitle}">Digital Farm Management System</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Custom Green & White Theme CSS -->
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top farm-navbar">
+        <div class="container py-1">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-success-emphasis" th:href="@{/}">
+                <span class="farm-brand-icon">
+                    <i class="bi bi-tree-fill"></i>
+                </span>
+                <span th:text="${brandName}">AgriTrack Digital Farm</span>
+            </a>
+
+            <button class="navbar-toggler border-success" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#welcome">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#overview">System Overview</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#workflow">How It Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#get-started">Get Started</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a th:href="@{/login}" href="/login"
+                       class="btn btn-farm-outline btn-sm px-3 py-2"
+                       data-auth-action="login">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    </a>
+                    <a th:href="@{/register}" href="/register"
+                       class="btn btn-farm-primary btn-sm px-3 py-2"
+                       data-auth-action="register">
+                        <i class="bi bi-person-plus me-1"></i> Register
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome / Hero Section -->
+    <header id="welcome" class="hero-section">
+        <div class="container position-relative">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <div class="hero-badge mb-3">
+                        <i class="bi bi-flower1"></i>
+                        <span>Smart &amp; Sustainable Agriculture Platform</span>
+                    </div>
+
+                    <h1 class="hero-title mb-3" th:text="${systemTitle}">
+                        Digital Farm Activity Recording, Expense Tracking and Agricultural Resource Management System
+                    </h1>
+
+                    <p class="hero-subtitle mb-4">
+                        Welcome to your centralized farm management workspace. Replace scattered paper notebooks with
+                        structured digital records for daily field activities, seasonal farm expenses, and essential
+                        agricultural resources.
+                    </p>
+
+                    <!-- Welcome Section Action Buttons -->
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a th:href="@{/dashboard}" href="/dashboard"
+                           class="btn btn-farm-white">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                        <a th:href="@{/login}" href="/login"
+                           class="btn btn-farm-outline-white"
+                           data-auth-action="login">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Your Farm
+                        </a>
+                        <a th:href="@{/register}" href="/register"
+                           class="btn btn-farm-outline-white"
+                           data-auth-action="register">
+                            <i class="bi bi-person-plus-fill me-2"></i>Register New Account
+                        </a>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-4 small text-white-50">
+                        <span><i class="bi bi-check-circle-fill text-white me-1"></i> Easy Daily Recording</span>
+                        <span><i class="bi bi-check-circle-fill text-white me-1"></i> Clear Expense Control</span>
+                        <span><i class="bi bi-check-circle-fill text-white me-1"></i> Real-Time Stock Visibility</span>
+                    </div>
+                </div>
+
+                <!-- Right Side Visual Snapshot Card -->
+                <div class="col-lg-5">
+                    <div class="hero-preview-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div>
+                                <span class="badge bg-success-subtle text-success-emphasis mb-1">Dashboard Preview</span>
+                                <h2 class="h5 fw-bold mb-0">Seasonal Farm Snapshot</h2>
+                            </div>
+                            <span class="farm-brand-icon">
+                                <i class="bi bi-bar-chart-fill"></i>
+                            </span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <div class="preview-stat-box">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-calendar2-check text-success me-1"></i>Activities
+                                    </div>
+                                    <div class="preview-stat-value">Daily Logs</div>
+                                    <div class="small text-success">Planting &amp; Irrigation</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="preview-stat-box">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-wallet2 text-success me-1"></i>Expenses
+                                    </div>
+                                    <div class="preview-stat-value">Cost Control</div>
+                                    <div class="small text-success">Seeds, Labor &amp; Fuel</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="preview-stat-box">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-archive text-success me-1"></i>Resources
+                                    </div>
+                                    <div class="preview-stat-value">Inventory</div>
+                                    <div class="small text-success">Tools &amp; Fertilizers</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="preview-stat-box">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-graph-up-arrow text-success me-1"></i>Insights
+                                    </div>
+                                    <div class="preview-stat-value">Reports</div>
+                                    <div class="small text-success">Season Summaries</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 p-2 rounded bg-success-subtle text-success-emphasis small">
+                            <i class="bi bi-shield-check fs-5"></i>
+                            <span>Sign in or register to unlock your farm workspace modules.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- System Overview Section -->
+    <section id="overview" class="py-5">
+        <div class="container py-3">
+            <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                <span class="section-tag mb-2">System Overview</span>
+                <h2 class="fw-bold mt-2 mb-3">Designed for Organized, Modern Farming</h2>
+                <p class="text-muted mb-0">
+                    Below are the core capabilities planned for this application. Once you log in or register,
+                    each module will help streamline daily farm operations.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 reveal-item" th:each="feature : ${features}">
+                    <div class="feature-card">
+                        <div class="feature-icon-wrap">
+                            <i class="bi" th:classappend="${feature.iconClass}"></i>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2" th:text="${feature.title}">Feature Title</h3>
+                        <p class="text-muted mb-0" th:text="${feature.description}">
+                            Feature description goes here.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="workflow" class="py-5 section-soft-bg">
+        <div class="container py-3">
+            <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+                <span class="section-tag mb-2 bg-white">Simple Workflow</span>
+                <h2 class="fw-bold mt-2 mb-3">How the System Helps Your Farm</h2>
+                <p class="text-muted mb-0">
+                    Built with a clean workflow so farmers and agricultural staff can record data in seconds.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4 reveal-item">
+                    <div class="step-card">
+                        <span class="step-number">1</span>
+                        <h3 class="h5 fw-bold mb-2">Create Your Account</h3>
+                        <p class="text-muted mb-0">
+                            Register as a farm owner or manager to set up your dedicated agricultural workspace.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 reveal-item">
+                    <div class="step-card">
+                        <span class="step-number">2</span>
+                        <h3 class="h5 fw-bold mb-2">Record Activities &amp; Costs</h3>
+                        <p class="text-muted mb-0">
+                            Enter field tasks, resource usage, and farm expenses regularly from any computer or phone.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 reveal-item">
+                    <div class="step-card">
+                        <span class="step-number">3</span>
+                        <h3 class="h5 fw-bold mb-2">Review Farm Performance</h3>
+                        <p class="text-muted mb-0">
+                            Track remaining supplies, monitor spending trends, and plan future harvests with confidence.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Get Started Call-to-Action -->
+    <section id="get-started" class="py-5">
+        <div class="container py-2">
+            <div class="cta-banner text-center text-lg-start">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <h2 class="fw-bold mb-2">Ready to Digitize Your Farm Records?</h2>
+                        <p class="mb-0 text-white-50">
+                            Start managing your agricultural activities, expenses, and farm resources in one clean platform.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end justify-content-center gap-3">
+                        <a th:href="@{/login}" href="/login"
+                           class="btn btn-farm-white"
+                           data-auth-action="login">Login</a>
+                        <a th:href="@{/register}" href="/register"
+                           class="btn btn-farm-outline-white"
+                           data-auth-action="register">Register</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="farm-footer py-4">
+        <div class="container">
+            <div class="row align-items-center gy-3">
+                <div class="col-md-6 text-center text-md-start">
+                    <div class="fw-semibold" th:text="${systemTitle}">
+                        Digital Farm Activity Recording, Expense Tracking and Agricultural Resource Management System
+                    </div>
+                    <small class="text-white-50">Built with Spring Boot, Thymeleaf &amp; Bootstrap 5</small>
+                </div>
+                <div class="col-md-6 text-center text-md-end small">
+                    <div class="d-flex flex-wrap justify-content-center justify-content-md-end gap-3 mb-2">
+                        <a href="#welcome">Home</a>
+                        <a href="#overview">System Overview</a>
+                        <a href="#workflow">How It Works</a>
+                        <a href="#get-started">Get Started</a>
+                    </div>
+                    <div>
+                        &copy; <span th:text="${currentYear}">2026</span>
+                        <span th:text="${brandName}">AgriTrack Digital Farm</span>. All rights reserved.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Preview Modal for Login / Register Buttons -->
+    <div class="modal fade" id="authPreviewModal" tabindex="-1" aria-labelledby="authPreviewModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-success">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="authPreviewModalTitle">Coming Next</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="authPreviewModalBody">
+                    This module will be implemented in the next step.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-farm-primary btn-sm" data-bs-dismiss="modal">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+
+    <!-- Custom Homepage JS -->
+    <script th:src="@{/js/home.js}" src="/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* Module 4: Expense & Income Tracking Styles */
+
+.profit-card {
+    border-left: 4px solid #198754;
+}
+
+.loss-card {
+    border-left: 4px solid #dc3545;
+}

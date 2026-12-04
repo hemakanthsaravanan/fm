@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Financial Summary | ' + ${brandName}">Financial Summary | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+    <link rel="stylesheet" th:href="@{/css/finance.css}" href="/css/finance.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('finance-summary')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis">Financial Summary</h1>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 small">
+                                <li class="breadcrumb-item"><a th:href="@{/dashboard}" class="text-success text-decoration-none">Dashboard</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Financial Summary</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a th:href="@{/expenses/add}" href="/expenses/add" class="btn btn-farm-outline btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i> Add Expense
+                    </a>
+                    <a th:href="@{/incomes/add}" href="/incomes/add" class="btn btn-farm-primary btn-sm">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Add Income
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+
+            <!-- Overall & Monthly KPI Cards -->
+            <div class="row g-3 g-lg-4 mb-4">
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Total Income</div>
+                                <div class="kpi-value text-success"
+                                     th:text="'$' + ${#numbers.formatDecimal(totalIncome, 1, 2)}">$0.00</div>
+                            </div>
+                            <span class="kpi-icon"><i class="bi bi-currency-dollar"></i></span>
+                        </div>
+                        <div class="kpi-foot">
+                            This Month (<span th:text="${currentMonthLabel}">2026-12</span>):
+                            <strong class="text-success" th:text="'$' + ${#numbers.formatDecimal(monthlyIncome, 1, 2)}">$0.00</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Total Expenses</div>
+                                <div class="kpi-value text-danger"
+                                     th:text="'$' + ${#numbers.formatDecimal(totalExpenses, 1, 2)}">$0.00</div>
+                            </div>
+                            <span class="kpi-icon"><i class="bi bi-cash-stack"></i></span>
+                        </div>
+                        <div class="kpi-foot">
+                            This Month (<span th:text="${currentMonthLabel}">2026-12</span>):
+                            <strong class="text-danger" th:text="'$' + ${#numbers.formatDecimal(monthlyExpenses, 1, 2)}">$0.00</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-4">
+                    <div class="kpi-card" th:classappend="${isProfit} ? 'profit-card' : 'loss-card'">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Net Profit / Loss</div>
+                                <div class="kpi-value"
+                                     th:classappend="${isProfit} ? 'text-success' : 'text-danger'"
+                                     th:text="(${isProfit} ? '+$' : '-$') + ${#numbers.formatDecimal(netProfitAbs, 1, 2)}">+$0.00</div>
+                            </div>
+                            <span class="kpi-icon">
+                                <i class="bi" th:classappend="${isProfit} ? 'bi-graph-up-arrow text-success' : 'bi-graph-down-arrow text-danger'"></i>
+                            </span>
+                        </div>
+                        <div class="kpi-foot">
+                            Formula: Total Income &minus; Total Expenses
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category-wise Breakdown -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="farmer-card p-3 p-md-4 h-100">
+                        <h2 class="h6 fw-bold mb-3">Category-wise Expenses</h2>
+                        <div th:if="${#lists.isEmpty(expenseCategoriesSummary)}" class="text-muted small">
+                            No expense records yet.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(expenseCategoriesSummary)}" class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 farmer-table">
+                                <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Total Amount</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item : ${expenseCategoriesSummary}">
+                                    <td class="fw-semibold" th:text="${item.category}">Seeds</td>
+                                    <td class="text-end fw-bold text-danger"
+                                        th:text="'$' + ${#numbers.formatDecimal(item.total, 1, 2)}">$0.00</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="farmer-card p-3 p-md-4 h-100">
+                        <h2 class="h6 fw-bold mb-3">Category-wise Income</h2>
+                        <div th:if="${#lists.isEmpty(incomeCategoriesSummary)}" class="text-muted small">
+                            No income records yet.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(incomeCategoriesSummary)}" class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 farmer-table">
+                                <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Total Amount</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item : ${incomeCategoriesSummary}">
+                                    <td class="fw-semibold" th:text="${item.category}">Crop Sales</td>
+                                    <td class="text-end fw-bold text-success"
+                                        th:text="'$' + ${#numbers.formatDecimal(item.total, 1, 2)}">$0.00</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expense & Income History Tables -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="farmer-card p-3 p-md-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold mb-0">Expense History</h2>
+                            <a th:href="@{/expenses}" class="small text-success fw-semibold text-decoration-none">View All</a>
+                        </div>
+                        <div th:if="${#lists.isEmpty(recentExpenses)}" class="text-muted small">No expenses recorded yet.</div>
+                        <div th:unless="${#lists.isEmpty(recentExpenses)}" class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 farmer-table">
+                                <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="e : ${recentExpenses}">
+                                    <td th:text="${e.expenseDate}">2026-12-02</td>
+                                    <td>
+                                        <a th:href="@{/expenses/{id}(id=${e.id})}" class="text-decoration-none text-dark fw-semibold"
+                                           th:text="${e.expenseTitle}">Title</a>
+                                    </td>
+                                    <td class="text-end text-danger fw-semibold"
+                                        th:text="'$' + ${#numbers.formatDecimal(e.amount, 1, 2)}">$0.00</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="farmer-card p-3 p-md-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold mb-0">Income History</h2>
+                            <a th:href="@{/incomes}" class="small text-success fw-semibold text-decoration-none">View All</a>
+                        </div>
+                        <div th:if="${#lists.isEmpty(recentIncomes)}" class="text-muted small">No income recorded yet.</div>
+                        <div th:unless="${#lists.isEmpty(recentIncomes)}" class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 farmer-table">
+                                <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="i : ${recentIncomes}">
+                                    <td th:text="${i.incomeDate}">2026-12-02</td>
+                                    <td>
+                                        <a th:href="@{/incomes/{id}(id=${i.id})}" class="text-decoration-none text-dark fw-semibold"
+                                           th:text="${i.incomeTitle}">Title</a>
+                                    </td>
+                                    <td class="text-end text-success fw-semibold"
+                                        th:text="'$' + ${#numbers.formatDecimal(i.totalAmount, 1, 2)}">$0.00</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 4: Expense &amp; Income Tracking</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+</html>

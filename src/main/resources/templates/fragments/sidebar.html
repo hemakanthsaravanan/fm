@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Reusable Responsive Sidebar Fragment -->
+<aside th:fragment="sidebar(activePage)"
+       class="offcanvas-lg offcanvas-start dashboard-sidebar d-flex flex-column no-print"
+       tabindex="-1" id="dashboardSidebar" aria-labelledby="sidebarBrandTitle">
+
+    <!-- Logo & Project Name -->
+    <div class="sidebar-brand d-flex align-items-center justify-content-between">
+        <a th:href="@{/dashboard}" href="/dashboard" class="d-flex align-items-center gap-2 text-decoration-none">
+            <span class="sidebar-logo-icon"><i class="bi bi-tree-fill"></i></span>
+            <div>
+                <div class="sidebar-brand-name" id="sidebarBrandTitle" th:text="${brandName} ?: 'AgriTrack Digital Farm'">
+                    AgriTrack Digital Farm
+                </div>
+                <div class="sidebar-brand-sub">Management System</div>
+            </div>
+        </a>
+        <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas"
+                data-bs-target="#dashboardSidebar" aria-label="Close sidebar"></button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="sidebar-nav flex-grow-1" aria-label="Main Sidebar Navigation">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="nav flex-column gap-1 mb-3">
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'dashboard'} ? 'active'"
+                   th:href="@{/dashboard}" href="/dashboard">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'farmers'} ? 'active'"
+                   th:href="@{/farmers}" href="/farmers">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Farmer Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'farms'} ? 'active'"
+                   th:href="@{/farms}" href="/farms">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span>Farm Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'crops'} ? 'active'"
+                   th:href="@{/crops}" href="/crops">
+                    <i class="bi bi-flower1"></i>
+                    <span>Crop Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'activities'} ? 'active'"
+                   th:href="@{/activities}" href="/activities">
+                    <i class="bi bi-journal-check"></i>
+                    <span>Farm Activities</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Finance &amp; Resources</div>
+        <ul class="nav flex-column gap-1 mb-3">
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'expenses'} ? 'active'"
+                   th:href="@{/expenses}" href="/expenses">
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Expense Tracking</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'incomes'} ? 'active'"
+                   th:href="@{/incomes}" href="/incomes">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span>Income Tracking</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'finance-summary'} ? 'active'"
+                   th:href="@{/finance/summary}" href="/finance/summary">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Financial Summary</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'resources'} ? 'active'"
+                   th:href="@{/resources}" href="/resources">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Resource Management</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Yield, Analytics &amp; Map</div>
+        <ul class="nav flex-column gap-1 mb-3">
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'harvests'} ? 'active'"
+                   th:href="@{/harvests}" href="/harvests">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Harvest Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'reports'} ? 'active'"
+                   th:href="@{/reports}" href="/reports">
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    <span>Reports &amp; Analytics</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link"
+                   th:classappend="${activePage == 'farm-map'} ? 'active'"
+                   th:href="@{/farm-map}" href="/farm-map">
+                    <i class="bi bi-map-fill"></i>
+                    <span>Digital Farm Map</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar Footer with Homepage & CSRF Logout -->
+    <div class="sidebar-footer d-flex flex-column gap-2">
+        <a th:href="@{/}" href="/" class="btn btn-farm-outline w-100 btn-sm">
+            <i class="bi bi-house-door me-1"></i> Public Homepage
+        </a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-danger w-100 btn-sm">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+</body>
+</html>

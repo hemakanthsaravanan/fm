@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Register | ' + ${brandName}">Register | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+</head>
+<body class="section-soft-bg d-flex flex-column min-vh-100">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg farm-navbar">
+        <div class="container py-1">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-success-emphasis" th:href="@{/}" href="/">
+                <span class="farm-brand-icon"><i class="bi bi-tree-fill"></i></span>
+                <span th:text="${brandName}">AgriTrack Digital Farm</span>
+            </a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/}" href="/" class="btn btn-farm-outline btn-sm px-3">Home</a>
+                <a th:href="@{/login}" href="/login" class="btn btn-farm-primary btn-sm px-3">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Register Card -->
+    <main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <div class="card border-success-subtle shadow-sm rounded-4 w-100" style="max-width: 500px;">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="farm-brand-icon mb-2"><i class="bi bi-person-plus-fill"></i></span>
+                    <h1 class="h4 fw-bold text-success-emphasis mb-1">Create Account</h1>
+                    <p class="text-muted small mb-0">Register to manage your digital farm records</p>
+                </div>
+
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show small" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${errorMessage}">Error</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <form th:action="@{/register}" th:object="${registrationDto}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+                        <input type="text"
+                               id="fullName"
+                               th:field="*{fullName}"
+                               class="form-control border-success-subtle"
+                               placeholder="Enter your full name"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{fullName}">Invalid full name</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="regUsername" class="form-label fw-semibold small">Username <span class="text-danger">*</span></label>
+                        <input type="text"
+                               id="regUsername"
+                               th:field="*{username}"
+                               class="form-control border-success-subtle"
+                               placeholder="Choose a username (min 3 characters)"
+                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{username}">Invalid username</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="regEmail" class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                        <input type="email"
+                               id="regEmail"
+                               th:field="*{email}"
+                               class="form-control border-success-subtle"
+                               placeholder="you@example.com"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{email}">Invalid email</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="regPassword" class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password"
+                                   id="regPassword"
+                                   th:field="*{password}"
+                                   class="form-control border-success-subtle"
+                                   placeholder="Minimum 6 characters"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <button type="button"
+                                    class="btn btn-outline-success"
+                                    data-toggle-password="regPassword"
+                                    aria-label="Show or hide password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <div class="invalid-feedback" th:errors="*{password}">Invalid password</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="confirmPassword" class="form-label fw-semibold small">Confirm Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password"
+                                   id="confirmPassword"
+                                   th:field="*{confirmPassword}"
+                                   class="form-control border-success-subtle"
+                                   placeholder="Re-enter password"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                            <button type="button"
+                                    class="btn btn-outline-success"
+                                    data-toggle-password="confirmPassword"
+                                    aria-label="Show or hide confirm password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <div class="invalid-feedback" th:errors="*{confirmPassword}">Confirm password</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-farm-primary w-100 py-2 mb-3">
+                        <i class="bi bi-person-check-fill me-1"></i> Register
+                    </button>
+                </form>
+
+                <div class="text-center small text-muted">
+                    Already have an account?
+                    <a th:href="@{/login}" href="/login" class="text-success fw-semibold text-decoration-none">
+                        Sign in here
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="farm-footer py-3 text-center small">
+        &copy; <span th:text="${currentYear}">2026</span>
+        <span th:text="${brandName}">AgriTrack Digital Farm</span>. All rights reserved.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const targetId = btn.getAttribute("data-toggle-password");
+                    const input = document.getElementById(targetId);
+                    if (!input) return;
+                    const isHidden = input.type === "password";
+                    input.type = isHidden ? "text" : "password";
+                    const icon = btn.querySelector("i");
+                    if (icon) {
+                        icon.className = isHidden ? "bi bi-eye-slash" : "bi bi-eye";
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

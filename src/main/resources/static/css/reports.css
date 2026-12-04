@@ -1,0 +1,29 @@
+/* Module 6: Reports & Analytics Styles */
+
+.chart-box {
+    position: relative;
+    height: 260px;
+    width: 100%;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background-color: #ffffff !important;
+    }
+
+    .dashboard-main {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .farmer-card,
+    .kpi-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+}

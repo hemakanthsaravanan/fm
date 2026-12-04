@@ -1,0 +1,221 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Farmer Management | ' + ${brandName}">Farmer Management | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('farmers')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <!-- Topbar -->
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis">Farmer Management</h1>
+                        <div class="small text-muted d-none d-md-block">Module 1 &bull; Registered Farmers Directory</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a th:href="@{/dashboard}" href="/dashboard" class="btn btn-farm-outline btn-sm">
+                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                    </a>
+                    <a th:href="@{/farmers/add}" href="/farmers/add" class="btn btn-farm-primary btn-sm">
+                        <i class="bi bi-person-plus-fill me-1"></i> Add Farmer
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${errorMessage}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Search & Summary Card -->
+            <div class="farmer-card p-3 p-md-4 mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-5">
+                        <h2 class="h5 fw-bold mb-1">Registered Farmers</h2>
+                        <p class="text-muted small mb-0">
+                            Total registered in database:
+                            <strong class="text-success-emphasis" th:text="${totalFarmers}">0</strong>
+                        </p>
+                    </div>
+                    <div class="col-md-7">
+                        <form th:action="@{/farmers}" method="get" class="d-flex flex-column flex-sm-row gap-2 justify-content-md-end">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-success-subtle text-success">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text"
+                                       name="keyword"
+                                       th:value="${keyword}"
+                                       class="form-control border-success-subtle"
+                                       placeholder="Search by full name or mobile number...">
+                            </div>
+                            <button type="submit" class="btn btn-farm-primary btn-sm px-3">Search</button>
+                            <a th:if="${keyword != null and !keyword.isEmpty()}"
+                               th:href="@{/farmers}"
+                               class="btn btn-farm-outline btn-sm px-3">Clear</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Farmers Table -->
+            <div class="farmer-card overflow-hidden">
+                <div th:if="${#lists.isEmpty(farmers)}" class="text-center p-5">
+                    <div class="mb-3 text-success fs-1"><i class="bi bi-people"></i></div>
+                    <h3 class="h5 fw-bold">No Farmers Found</h3>
+                    <p class="text-muted small mb-3"
+                       th:text="${keyword != null and !keyword.isEmpty()} ? 'No farmers matched your search query.' : 'Get started by registering your first farmer.'">
+                        No farmers found.
+                    </p>
+                    <a th:href="@{/farmers/add}" class="btn btn-farm-primary btn-sm">
+                        <i class="bi bi-person-plus-fill me-1"></i> Register New Farmer
+                    </a>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(farmers)}" class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr>
+                            <th>Farmer ID</th>
+                            <th>Full Name</th>
+                            <th>Mobile Number</th>
+                            <th>Gender</th>
+                            <th>Village / District</th>
+                            <th>State</th>
+                            <th>Registered</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="farmer : ${farmers}">
+                            <td>
+                                <span class="farmer-id-badge" th:text="'#' + ${farmer.id}">#1</span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${farmer.fullName}">Farmer Name</div>
+                                <small class="text-muted" th:if="${farmer.email != null}" th:text="${farmer.email}">email@example.com</small>
+                            </td>
+                            <td th:text="${farmer.mobileNumber}">9876543210</td>
+                            <td th:text="${farmer.gender}">Male</td>
+                            <td>
+                                <span th:text="${farmer.village}">Village</span>,
+                                <span class="text-muted" th:text="${farmer.district}">District</span>
+                            </td>
+                            <td th:text="${farmer.state}">State</td>
+                            <td th:text="${farmer.registrationDate}">2026-12-02</td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/farmers/{id}(id=${farmer.id})}"
+                                   class="btn btn-outline-success btn-sm" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a th:href="@{/farmers/edit/{id}(id=${farmer.id})}"
+                                   class="btn btn-outline-primary btn-sm" title="Edit Farmer">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        title="Delete Farmer"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteFarmerModal"
+                                        th:attr="data-farmer-id=${farmer.id}, data-farmer-name=${farmer.fullName}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 1: Farmer Management</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteFarmerModal" tabindex="-1" aria-labelledby="deleteFarmerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteFarmerModalLabel">Confirm Delete Farmer</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete farmer <strong id="deleteFarmerName">this farmer</strong>? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteFarmerForm" method="post">
+                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete Farmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const deleteModal = document.getElementById("deleteFarmerModal");
+        if (!deleteModal) return;
+        deleteModal.addEventListener("show.bs.modal", (event) => {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+            const farmerId = trigger.getAttribute("data-farmer-id");
+            const farmerName = trigger.getAttribute("data-farmer-name");
+            document.getElementById("deleteFarmerName").textContent = farmerName + " (#" + farmerId + ")";
+            document.getElementById("deleteFarmerForm").setAttribute("action", "/farmers/delete/" + farmerId);
+        });
+    });
+</script>
+</body>
+</html>

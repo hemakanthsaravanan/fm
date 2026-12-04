@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${crop.cropName} + ' | ' + ${brandName}">Crop Details | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('crops')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis">Crop Details</h1>
+                        <div class="small text-muted d-none d-md-block">Module 2 &bull; Crop Record Profile</div>
+                    </div>
+                </div>
+
+                <a th:href="@{/crops}" href="/crops" class="btn btn-farm-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+            <div class="farmer-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                    <div>
+                        <span class="farmer-id-badge mb-2" th:text="'Crop ID: #' + ${crop.id}">Crop ID: #1</span>
+                        <h2 class="h4 fw-bold mb-0" th:text="${crop.cropName} + ' (' + ${crop.cropVariety} + ')'">Crop Name</h2>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/crops/edit/{id}(id=${crop.id})}" class="btn btn-farm-primary btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Crop
+                        </a>
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteCropModal">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Farm</div>
+                            <div class="farmer-detail-value">
+                                <a th:href="@{/farms/{id}(id=${crop.farm.id})}"
+                                   class="text-success-emphasis text-decoration-none"
+                                   th:text="${crop.farm.farmName} + ' (#' + ${crop.farm.id} + ')'">Farm Name</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Farmer</div>
+                            <div class="farmer-detail-value">
+                                <a th:href="@{/farmers/{id}(id=${crop.farm.farmer.id})}"
+                                   class="text-success-emphasis text-decoration-none"
+                                   th:text="${crop.farm.farmer.fullName}">Farmer Name</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Crop Status</div>
+                            <div class="farmer-detail-value" th:text="${crop.cropStatus}">Growing</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Crop Category</div>
+                            <div class="farmer-detail-value" th:text="${crop.cropCategory}">Cereal</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Crop Variety</div>
+                            <div class="farmer-detail-value" th:text="${crop.cropVariety}">HD-2967</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Season</div>
+                            <div class="farmer-detail-value" th:text="${crop.season}">Rabi</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Sowing Date</div>
+                            <div class="farmer-detail-value" th:text="${crop.sowingDate}">2026-11-15</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Expected Harvest Date</div>
+                            <div class="farmer-detail-value" th:text="${crop.expectedHarvestDate}">2027-03-20</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Actual Harvest Date</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${crop.actualHarvestDate != null ? crop.actualHarvestDate : 'Not harvested yet'}">Not harvested yet</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Cultivated Area</div>
+                            <div class="farmer-detail-value" th:text="${crop.cultivatedArea} + ' ' + ${crop.areaUnit}">2.50 Acre</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Seed Quantity</div>
+                            <div class="farmer-detail-value" th:text="${crop.seedQuantity} + ' kg'">50.00 kg</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Expected Yield</div>
+                            <div class="farmer-detail-value" th:text="${crop.expectedYield} + ' ' + ${crop.expectedYieldUnit}">25.00 Quintal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 2: Farm &amp; Crop Management</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteCropModal" tabindex="-1" aria-labelledby="deleteCropModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteCropModalLabel">Confirm Delete Crop</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete crop <strong th:text="${crop.cropName} + ' (#' + ${crop.id} + ')'">this crop</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/crops/delete/{id}(id=${crop.id})}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete Crop</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+</html>

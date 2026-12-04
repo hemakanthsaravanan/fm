@@ -1,0 +1,65 @@
+/* Farmer Management Module Styles (extends dashboard.css) */
+
+.farmer-card {
+    background-color: var(--farm-white);
+    border: 1px solid var(--farm-green-border);
+    border-radius: 1rem;
+    box-shadow: 0 8px 20px rgba(20, 83, 45, 0.05);
+}
+
+.farmer-table thead th {
+    background-color: var(--farm-green-soft);
+    color: var(--farm-green-deep);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--farm-green-border);
+    white-space: nowrap;
+}
+
+.farmer-table tbody td {
+    vertical-align: middle;
+    font-size: 0.92rem;
+}
+
+.farmer-id-badge {
+    display: inline-block;
+    background-color: var(--farm-green-soft);
+    color: var(--farm-green-deep);
+    border: 1px solid var(--farm-green-border);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.45rem;
+}
+
+.farmer-form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--farm-text-dark);
+}
+
+.farmer-detail-item {
+    background-color: var(--farm-bg-light);
+    border: 1px solid var(--farm-green-border);
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+    height: 100%;
+}
+
+.farmer-detail-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--farm-text-muted);
+    margin-bottom: 0.2rem;
+}
+
+.farmer-detail-value {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--farm-text-dark);
+    word-break: break-word;
+}

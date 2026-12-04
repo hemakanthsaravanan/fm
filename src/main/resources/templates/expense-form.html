@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit} ? 'Edit Expense | ' + ${brandName} : 'Add Expense | ' + ${brandName}">
+        Expense Form | AgriTrack Digital Farm
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+    <link rel="stylesheet" th:href="@{/css/finance.css}" href="/css/finance.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('expenses')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis"
+                            th:text="${isEdit} ? 'Edit Expense' : 'Record New Expense'">Record New Expense</h1>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 small">
+                                <li class="breadcrumb-item"><a th:href="@{/dashboard}" class="text-success text-decoration-none">Dashboard</a></li>
+                                <li class="breadcrumb-item"><a th:href="@{/expenses}" class="text-success text-decoration-none">Expenses</a></li>
+                                <li class="breadcrumb-item active" aria-current="page"
+                                    th:text="${isEdit} ? 'Edit Expense' : 'Add Expense'">Add Expense</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <a th:href="@{/expenses}" href="/expenses" class="btn btn-farm-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${errorMessage}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div class="farmer-card p-3 p-md-4">
+                <form th:action="@{/expenses/save}" th:object="${expense}" method="post" novalidate
+                      data-finance-mode="expense">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="expenseIdDisplay">Expense ID</label>
+                            <input type="text"
+                                   id="expenseIdDisplay"
+                                   class="form-control bg-light"
+                                   th:value="${expense.id != null} ? '#' + ${expense.id} : 'Auto-generated upon save'"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="farmerId">
+                                Farmer <span class="text-danger">*</span>
+                            </label>
+                            <select id="farmerId"
+                                    th:field="*{farmer.id}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('farmer')} ? 'is-invalid'">
+                                <option value="">-- Select Farmer --</option>
+                                <option th:each="f : ${farmers}"
+                                        th:value="${f.id}"
+                                        th:text="${f.fullName} + ' (#' + ${f.id} + ')'">Farmer</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{farmer}">Select a farmer</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="farmId">
+                                Farm <span class="text-danger">*</span>
+                            </label>
+                            <select id="farmId"
+                                    th:field="*{farm.id}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('farm')} ? 'is-invalid'">
+                                <option value="">-- Select Farm --</option>
+                                <option th:each="fm : ${farms}"
+                                        th:value="${fm.id}"
+                                        th:text="${fm.farmName}">Farm</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{farm}">Select a farm</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="activityId">Related Activity (Optional)</label>
+                            <select id="activityId"
+                                    th:field="*{relatedActivity.id}"
+                                    class="form-select">
+                                <option value="">-- Select Activity (Optional) --</option>
+                                <option th:each="act : ${activities}"
+                                        th:value="${act.id}"
+                                        th:text="${act.activityName} + ' (' + ${act.activityDate} + ')'">Activity</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="expenseTitle">
+                                Expense Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   id="expenseTitle"
+                                   th:field="*{expenseTitle}"
+                                   class="form-control"
+                                   placeholder="e.g. Wheat Seeds Purchase"
+                                   th:classappend="${#fields.hasErrors('expenseTitle')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{expenseTitle}">Invalid title</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="expenseCategory">
+                                Expense Category <span class="text-danger">*</span>
+                            </label>
+                            <select id="expenseCategory"
+                                    th:field="*{expenseCategory}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('expenseCategory')} ? 'is-invalid'">
+                                <option value="">-- Select Category --</option>
+                                <option th:each="cat : ${expenseCategories}" th:value="${cat}" th:text="${cat}">Category</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{expenseCategory}">Invalid category</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="expenseDate">
+                                Expense Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date"
+                                   id="expenseDate"
+                                   th:field="*{expenseDate}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('expenseDate')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{expenseDate}">Invalid date</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="amount">
+                                Amount ($) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   id="amount"
+                                   th:field="*{amount}"
+                                   class="form-control"
+                                   placeholder="e.g. 150.00"
+                                   th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{amount}">Invalid amount</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="paymentMethod">
+                                Payment Method <span class="text-danger">*</span>
+                            </label>
+                            <select id="paymentMethod"
+                                    th:field="*{paymentMethod}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('paymentMethod')} ? 'is-invalid'">
+                                <option value="">-- Select Method --</option>
+                                <option th:each="pm : ${paymentMethods}" th:value="${pm}" th:text="${pm}">Method</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{paymentMethod}">Invalid payment method</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="vendorName">Paid To / Vendor Name</label>
+                            <input type="text"
+                                   id="vendorName"
+                                   th:field="*{vendorName}"
+                                   class="form-control"
+                                   placeholder="e.g. AgriSupply Co."
+                                   th:classappend="${#fields.hasErrors('vendorName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{vendorName}">Invalid vendor</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label farmer-form-label" for="description">Description</label>
+                            <textarea id="description"
+                                      th:field="*{description}"
+                                      rows="2"
+                                      class="form-control"
+                                      placeholder="Optional expense details..."
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}">Invalid description</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label farmer-form-label" for="remarks">Remarks</label>
+                            <textarea id="remarks"
+                                      th:field="*{remarks}"
+                                      rows="2"
+                                      class="form-control"
+                                      placeholder="Optional remarks..."
+                                      th:classappend="${#fields.hasErrors('remarks')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{remarks}">Invalid remarks</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-farm-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            <span th:text="${isEdit} ? 'Update Expense' : 'Save Expense'">Save Expense</span>
+                        </button>
+                        <a th:href="@{/expenses}" href="/expenses" class="btn btn-farm-outline px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 4: Expense &amp; Income Tracking</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script th:src="@{/js/finance.js}" src="/js/finance.js"></script>
+</body>
+</html>

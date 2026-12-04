@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${expense.expenseTitle} + ' | ' + ${brandName}">Expense Details | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+    <link rel="stylesheet" th:href="@{/css/finance.css}" href="/css/finance.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('expenses')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis">Expense Details</h1>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 small">
+                                <li class="breadcrumb-item"><a th:href="@{/dashboard}" class="text-success text-decoration-none">Dashboard</a></li>
+                                <li class="breadcrumb-item"><a th:href="@{/expenses}" class="text-success text-decoration-none">Expenses</a></li>
+                                <li class="breadcrumb-item active" aria-current="page" th:text="'#' + ${expense.id}">#1</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <a th:href="@{/expenses}" href="/expenses" class="btn btn-farm-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+            <div class="farmer-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                    <div>
+                        <span class="farmer-id-badge mb-2" th:text="'Expense ID: #' + ${expense.id}">Expense ID: #1</span>
+                        <h2 class="h4 fw-bold mb-0" th:text="${expense.expenseTitle}">Expense Title</h2>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/expenses/edit/{id}(id=${expense.id})}" class="btn btn-farm-primary btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Expense
+                        </a>
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteExpenseModal">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Farmer</div>
+                            <div class="farmer-detail-value" th:text="${expense.farmer.fullName}">Farmer</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Farm</div>
+                            <div class="farmer-detail-value" th:text="${expense.farm.farmName}">Farm</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Related Activity</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${expense.relatedActivity != null ? expense.relatedActivity.activityName : 'Not linked'}">Activity</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Category</div>
+                            <div class="farmer-detail-value" th:text="${expense.expenseCategory}">Seeds</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Expense Date</div>
+                            <div class="farmer-detail-value" th:text="${expense.expenseDate}">2026-12-02</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Amount</div>
+                            <div class="farmer-detail-value text-danger" th:text="'$' + ${#numbers.formatDecimal(expense.amount, 1, 2)}">$150.00</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Payment Method</div>
+                            <div class="farmer-detail-value" th:text="${expense.paymentMethod}">Cash</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Paid To / Vendor</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${expense.vendorName != null ? expense.vendorName : 'Not specified'}">Vendor</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Description</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${expense.description != null ? expense.description : 'No description'}">Description</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Remarks</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${expense.remarks != null ? expense.remarks : 'No remarks'}">Remarks</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 4: Expense &amp; Income Tracking</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteExpenseModal" tabindex="-1" aria-labelledby="deleteExpenseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteExpenseModalLabel">Confirm Delete Expense</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete expense <strong th:text="${expense.expenseTitle} + ' (#' + ${expense.id} + ')'">this expense</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/expenses/delete/{id}(id=${expense.id})}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete Expense</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+</html>

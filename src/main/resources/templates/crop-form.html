@@ -1,0 +1,321 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit} ? 'Edit Crop | ' + ${brandName} : 'Add Crop | ' + ${brandName}">
+        Crop Form | AgriTrack Digital Farm
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('crops')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis"
+                            th:text="${isEdit} ? 'Edit Crop' : 'Register New Crop'">Register New Crop</h1>
+                        <div class="small text-muted d-none d-md-block">Module 2 &bull; Crop Registration Form</div>
+                    </div>
+                </div>
+
+                <a th:href="@{/crops}" href="/crops" class="btn btn-farm-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+
+            <div th:if="${#lists.isEmpty(farms)}" class="alert alert-warning" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                No farms are registered yet. Please
+                <a th:href="@{/farms/add}" class="alert-link">register a farm first</a>
+                before adding a crop.
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${errorMessage}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div class="farmer-card p-3 p-md-4">
+                <form th:action="@{/crops/save}" th:object="${crop}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <!-- Crop ID -->
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="cropIdDisplay">Crop ID</label>
+                            <input type="text"
+                                   id="cropIdDisplay"
+                                   class="form-control bg-light"
+                                   th:value="${crop.id != null} ? '#' + ${crop.id} : 'Auto-generated upon save'"
+                                   readonly>
+                        </div>
+
+                        <!-- Farm -->
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="farmId">
+                                Farm <span class="text-danger">*</span>
+                            </label>
+                            <select id="farmId"
+                                    th:field="*{farm.id}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('farm')} ? 'is-invalid'">
+                                <option value="">-- Select Registered Farm --</option>
+                                <option th:each="f : ${farms}"
+                                        th:value="${f.id}"
+                                        th:text="${f.farmName} + ' (' + ${f.farmer.fullName} + ')'">
+                                    Farm Name
+                                </option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{farm}">Select a farm</div>
+                        </div>
+
+                        <!-- Crop Status -->
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="cropStatus">
+                                Crop Status <span class="text-danger">*</span>
+                            </label>
+                            <select id="cropStatus"
+                                    th:field="*{cropStatus}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('cropStatus')} ? 'is-invalid'">
+                                <option value="">-- Select Status --</option>
+                                <option value="Planned">Planned</option>
+                                <option value="Growing">Growing</option>
+                                <option value="Harvested">Harvested</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{cropStatus}">Invalid status</div>
+                        </div>
+
+                        <!-- Crop Name -->
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="cropName">
+                                Crop Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   id="cropName"
+                                   th:field="*{cropName}"
+                                   class="form-control"
+                                   placeholder="e.g. Wheat, Rice, Maize"
+                                   th:classappend="${#fields.hasErrors('cropName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{cropName}">Invalid crop name</div>
+                        </div>
+
+                        <!-- Crop Category -->
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="cropCategory">
+                                Crop Category <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   id="cropCategory"
+                                   th:field="*{cropCategory}"
+                                   class="form-control"
+                                   placeholder="e.g. Cereal, Pulse, Vegetable"
+                                   th:classappend="${#fields.hasErrors('cropCategory')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{cropCategory}">Invalid category</div>
+                        </div>
+
+                        <!-- Crop Variety -->
+                        <div class="col-md-4">
+                            <label class="form-label farmer-form-label" for="cropVariety">
+                                Crop Variety <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   id="cropVariety"
+                                   th:field="*{cropVariety}"
+                                   class="form-control"
+                                   placeholder="e.g. HD-2967, Basmati"
+                                   th:classappend="${#fields.hasErrors('cropVariety')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{cropVariety}">Invalid variety</div>
+                        </div>
+
+                        <!-- Season -->
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="season">
+                                Season <span class="text-danger">*</span>
+                            </label>
+                            <select id="season"
+                                    th:field="*{season}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('season')} ? 'is-invalid'">
+                                <option value="">-- Select Season --</option>
+                                <option value="Kharif">Kharif</option>
+                                <option value="Rabi">Rabi</option>
+                                <option value="Zaid">Zaid</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{season}">Invalid season</div>
+                        </div>
+
+                        <!-- Sowing Date -->
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="sowingDate">
+                                Sowing Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date"
+                                   id="sowingDate"
+                                   th:field="*{sowingDate}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('sowingDate')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{sowingDate}">Invalid sowing date</div>
+                        </div>
+
+                        <!-- Expected Harvest Date -->
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="expectedHarvestDate">
+                                Expected Harvest Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date"
+                                   id="expectedHarvestDate"
+                                   th:field="*{expectedHarvestDate}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('expectedHarvestDate')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{expectedHarvestDate}">Invalid expected harvest date</div>
+                        </div>
+
+                        <!-- Actual Harvest Date -->
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="actualHarvestDate">Actual Harvest Date</label>
+                            <input type="date"
+                                   id="actualHarvestDate"
+                                   th:field="*{actualHarvestDate}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('actualHarvestDate')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{actualHarvestDate}">Invalid actual harvest date</div>
+                        </div>
+
+                        <!-- Cultivated Area -->
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="cultivatedArea">
+                                Cultivated Area <span class="text-danger">*</span>
+                            </label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   id="cultivatedArea"
+                                   th:field="*{cultivatedArea}"
+                                   class="form-control"
+                                   placeholder="e.g. 2.50"
+                                   th:classappend="${#fields.hasErrors('cultivatedArea')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{cultivatedArea}">Invalid cultivated area</div>
+                        </div>
+
+                        <!-- Area Unit -->
+                        <div class="col-md-3">
+                            <label class="form-label farmer-form-label" for="areaUnit">
+                                Area Unit <span class="text-danger">*</span>
+                            </label>
+                            <select id="areaUnit"
+                                    th:field="*{areaUnit}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('areaUnit')} ? 'is-invalid'">
+                                <option value="">-- Select Unit --</option>
+                                <option value="Acre">Acre</option>
+                                <option value="Hectare">Hectare</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{areaUnit}">Invalid area unit</div>
+                        </div>
+
+                        <!-- Seed Quantity -->
+                        <div class="col-md-2">
+                            <label class="form-label farmer-form-label" for="seedQuantity">
+                                Seed Quantity (kg) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   id="seedQuantity"
+                                   th:field="*{seedQuantity}"
+                                   class="form-control"
+                                   placeholder="e.g. 50.00"
+                                   th:classappend="${#fields.hasErrors('seedQuantity')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{seedQuantity}">Invalid seed quantity</div>
+                        </div>
+
+                        <!-- Expected Yield -->
+                        <div class="col-md-2">
+                            <label class="form-label farmer-form-label" for="expectedYield">
+                                Expected Yield <span class="text-danger">*</span>
+                            </label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   id="expectedYield"
+                                   th:field="*{expectedYield}"
+                                   class="form-control"
+                                   placeholder="e.g. 25.00"
+                                   th:classappend="${#fields.hasErrors('expectedYield')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{expectedYield}">Invalid expected yield</div>
+                        </div>
+
+                        <!-- Expected Yield Unit -->
+                        <div class="col-md-2">
+                            <label class="form-label farmer-form-label" for="expectedYieldUnit">
+                                Yield Unit <span class="text-danger">*</span>
+                            </label>
+                            <select id="expectedYieldUnit"
+                                    th:field="*{expectedYieldUnit}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('expectedYieldUnit')} ? 'is-invalid'">
+                                <option value="">-- Unit --</option>
+                                <option value="Kg">Kg</option>
+                                <option value="Quintal">Quintal</option>
+                                <option value="Ton">Ton</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{expectedYieldUnit}">Invalid yield unit</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-farm-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            <span th:text="${isEdit} ? 'Update Crop' : 'Save Crop'">Save Crop</span>
+                        </button>
+                        <a th:href="@{/crops}" href="/crops" class="btn btn-farm-outline px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 2: Farm &amp; Crop Management</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Reports & Analytics | ' + ${brandName}">Reports &amp; Analytics | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+    <link rel="stylesheet" th:href="@{/css/reports.css}" href="/css/reports.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('reports')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top no-print">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis">Reports &amp; Analytics</h1>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 small">
+                                <li class="breadcrumb-item"><a th:href="@{/dashboard}" class="text-success text-decoration-none">Dashboard</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Reports &amp; Analytics</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a th:href="@{/harvests/add}" href="/harvests/add" class="btn btn-farm-outline btn-sm d-none d-sm-inline-flex">
+                        <i class="bi bi-plus-circle me-1"></i> Record Harvest
+                    </a>
+                    <button type="button" onclick="window.print()" class="btn btn-farm-primary btn-sm">
+                        <i class="bi bi-printer me-1"></i> Print Report
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+
+            <!-- Global Filter Bar -->
+            <div class="farmer-card p-3 p-md-4 mb-4 no-print">
+                <form th:action="@{/reports}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1" for="reportKeyword">Search Keyword</label>
+                        <input type="text" id="reportKeyword" name="keyword" th:value="${keyword}"
+                               class="form-control form-control-sm border-success-subtle"
+                               placeholder="Search across reports...">
+                    </div>
+                    <div class="col-sm-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1" for="reportStartDate">From Date</label>
+                        <input type="date" id="reportStartDate" name="startDate" th:value="${startDate}"
+                               class="form-control form-control-sm border-success-subtle">
+                    </div>
+                    <div class="col-sm-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1" for="reportEndDate">To Date</label>
+                        <input type="date" id="reportEndDate" name="endDate" th:value="${endDate}"
+                               class="form-control form-control-sm border-success-subtle">
+                    </div>
+                    <div class="col-sm-6 col-md-2">
+                        <label class="form-label small fw-semibold mb-1" for="reportFarmer">Farmer</label>
+                        <select id="reportFarmer" name="farmerId" class="form-select form-select-sm border-success-subtle">
+                            <option value="">All Farmers</option>
+                            <option th:each="f : ${farmers}" th:value="${f.id}" th:text="${f.fullName}"
+                                    th:selected="${selectedFarmerId != null and selectedFarmerId == f.id}">Farmer</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-1">
+                        <label class="form-label small fw-semibold mb-1" for="reportFarm">Farm</label>
+                        <select id="reportFarm" name="farmId" class="form-select form-select-sm border-success-subtle">
+                            <option value="">All</option>
+                            <option th:each="fm : ${farms}" th:value="${fm.id}" th:text="${fm.farmName}"
+                                    th:selected="${selectedFarmId != null and selectedFarmId == fm.id}">Farm</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-farm-primary btn-sm flex-grow-1">Apply</button>
+                        <a th:href="@{/reports}" class="btn btn-farm-outline btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 1. System-Wide Analytics KPIs -->
+            <section class="mb-4">
+                <h2 class="h5 fw-bold mb-3 text-success-emphasis">System Overview Analytics</h2>
+                <div class="row row-cols-2 row-cols-md-4 g-3">
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Farmers</div><div class="kpi-value" th:text="${totalFarmers}">0</div></div></div>
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Farms</div><div class="kpi-value" th:text="${totalFarms}">0</div></div></div>
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Crops</div><div class="kpi-value" th:text="${totalCrops}">0</div></div></div>
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Activities</div><div class="kpi-value" th:text="${totalActivities}">0</div></div></div>
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-value text-danger" th:text="'$' + ${#numbers.formatDecimal(totalExpenses, 1, 2)}">$0.00</div></div></div>
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Income</div><div class="kpi-value text-success" th:text="'$' + ${#numbers.formatDecimal(totalIncome, 1, 2)}">$0.00</div></div></div>
+                    <div class="col">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Net Profit / Loss</div>
+                            <div class="kpi-value"
+                                 th:classappend="${overallIsProfit} ? 'text-success' : 'text-danger'"
+                                 th:text="(${overallIsProfit} ? '+$' : '-$') + ${#numbers.formatDecimal(overallNetAbs, 1, 2)}">+$0.00</div>
+                        </div>
+                    </div>
+                    <div class="col"><div class="kpi-card"><div class="kpi-label">Total Resources</div><div class="kpi-value" th:text="${totalResources}">0</div></div></div>
+                </div>
+            </section>
+
+            <!-- 2. Charts & Visual Analytics -->
+            <section class="mb-4">
+                <h2 class="h5 fw-bold mb-3 text-success-emphasis">Visual Analytics</h2>
+                <div class="row g-3 g-lg-4">
+                    <div class="col-lg-6">
+                        <div class="farmer-card p-3 h-100">
+                            <h3 class="h6 fw-bold mb-3">Expense vs. Income</h3>
+                            <div class="chart-box"><canvas id="expenseVsIncomeChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="farmer-card p-3 h-100">
+                            <h3 class="h6 fw-bold mb-3">Crop Status Distribution</h3>
+                            <div class="chart-box"><canvas id="cropDistributionChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="farmer-card p-3 h-100">
+                            <h3 class="h6 fw-bold mb-3">Farm Activities by Type</h3>
+                            <div class="chart-box"><canvas id="activityTypeChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="farmer-card p-3 h-100">
+                            <h3 class="h6 fw-bold mb-3">Resource Stock Levels</h3>
+                            <div class="chart-box"><canvas id="resourceStockChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="farmer-card p-3 h-100">
+                            <h3 class="h6 fw-bold mb-3">Harvest Quantity by Crop</h3>
+                            <div class="chart-box"><canvas id="harvestQuantityChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Farmer Reports -->
+            <section class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Farmer Reports</h2>
+                    <a th:href="@{/reports/export/farmers(keyword=${keyword})}" class="btn btn-farm-outline btn-sm no-print">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(farmerRows)}" class="text-muted small">No farmers match the filter.</div>
+                <div th:unless="${#lists.isEmpty(farmerRows)}" class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr><th>ID</th><th>Full Name</th><th>Mobile</th><th>Location</th><th>Farms Count</th><th>Farms Owned</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${farmerRows}">
+                            <td th:text="'#' + ${row.farmer.id}">#1</td>
+                            <td class="fw-semibold" th:text="${row.farmer.fullName}">Name</td>
+                            <td th:text="${row.farmer.mobileNumber}">Mobile</td>
+                            <td th:text="${row.farmer.village} + ', ' + ${row.farmer.district}">Location</td>
+                            <td class="fw-bold" th:text="${row.farmCount}">0</td>
+                            <td th:text="${row.farmNames}">Farms</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. Farm & Crop Reports -->
+            <section class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Farm &amp; Crop Reports</h2>
+                        <div class="small text-muted">
+                            Status Summary —
+                            Planned: <strong th:text="${cropStatusSummary['Planned']}">0</strong> |
+                            Growing: <strong th:text="${cropStatusSummary['Growing']}">0</strong> |
+                            Harvested: <strong th:text="${cropStatusSummary['Harvested']}">0</strong>
+                        </div>
+                    </div>
+                    <a th:href="@{/reports/export/crops(keyword=${keyword})}" class="btn btn-farm-outline btn-sm no-print">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(crops)}" class="text-muted small">No crops match the filter.</div>
+                <div th:unless="${#lists.isEmpty(crops)}" class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr><th>ID</th><th>Crop</th><th>Farm</th><th>Season</th><th>Area</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${crops}">
+                            <td th:text="'#' + ${c.id}">#1</td>
+                            <td class="fw-semibold" th:text="${c.cropName} + ' (' + ${c.cropVariety} + ')'">Wheat</td>
+                            <td th:text="${c.farm.farmName}">Farm</td>
+                            <td th:text="${c.season}">Rabi</td>
+                            <td th:text="${c.cultivatedArea} + ' ' + ${c.areaUnit}">2.0 Acre</td>
+                            <td th:text="${c.cropStatus}">Growing</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5. Farm Activity Reports -->
+            <section class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Farm Activity Reports</h2>
+                    <a th:href="@{/reports/export/activities(keyword=${keyword},startDate=${startDate},endDate=${endDate})}"
+                       class="btn btn-farm-outline btn-sm no-print">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(activities)}" class="text-muted small">No activities match the filter.</div>
+                <div th:unless="${#lists.isEmpty(activities)}" class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr><th>ID</th><th>Activity</th><th>Type</th><th>Farmer</th><th>Farm</th><th>Date</th><th>Cost</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${activities}">
+                            <td th:text="'#' + ${a.id}">#1</td>
+                            <td class="fw-semibold" th:text="${a.activityName}">Name</td>
+                            <td th:text="${a.activityType}">Type</td>
+                            <td th:text="${a.farmer.fullName}">Farmer</td>
+                            <td th:text="${a.farm.farmName}">Farm</td>
+                            <td th:text="${a.activityDate}">2026-12-03</td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(a.activityCost, 1, 2)}">$0.00</td>
+                            <td th:text="${a.activityStatus}">Completed</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 6. Expense & Income Reports -->
+            <section class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Expense &amp; Income Financial Report</h2>
+                        <div class="small">
+                            Filtered Income: <strong class="text-success" th:text="'$' + ${#numbers.formatDecimal(filteredIncomeTotal, 1, 2)}">$0.00</strong>
+                            &bull; Filtered Expenses: <strong class="text-danger" th:text="'$' + ${#numbers.formatDecimal(filteredExpenseTotal, 1, 2)}">$0.00</strong>
+                            &bull; Net:
+                            <strong th:classappend="${filteredIsProfit} ? 'text-success' : 'text-danger'"
+                                    th:text="(${filteredIsProfit} ? '+$' : '-$') + ${#numbers.formatDecimal(filteredNetAbs, 1, 2)}">+$0.00</strong>
+                        </div>
+                    </div>
+                    <a th:href="@{/reports/export/finance(keyword=${keyword},startDate=${startDate},endDate=${endDate})}"
+                       class="btn btn-farm-outline btn-sm no-print">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(expenseCategorySummaries)}" class="text-muted small">No expense categories in this range.</div>
+                <div th:unless="${#lists.isEmpty(expenseCategorySummaries)}" class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 farmer-table">
+                        <thead><tr><th>Expense Category</th><th class="text-end">Category Total</th></tr></thead>
+                        <tbody>
+                        <tr th:each="cat : ${expenseCategorySummaries}">
+                            <td class="fw-semibold" th:text="${cat.category}">Seeds</td>
+                            <td class="text-end text-danger fw-bold" th:text="'$' + ${#numbers.formatDecimal(cat.total, 1, 2)}">$0.00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 7. Agricultural Resource Reports -->
+            <section class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Agricultural Resource Reports</h2>
+                        <div class="small text-muted">
+                            Low-Stock Alerts: <strong class="text-danger" th:text="${#lists.size(lowStockResources)}">0</strong>
+                        </div>
+                    </div>
+                    <a th:href="@{/reports/export/resources(keyword=${keyword})}" class="btn btn-farm-outline btn-sm no-print">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(resources)}" class="text-muted small">No resources match the filter.</div>
+                <div th:unless="${#lists.isEmpty(resources)}" class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr><th>ID</th><th>Resource</th><th>Category</th><th>Available Stock</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${resources}">
+                            <td th:text="'#' + ${r.id}">#1</td>
+                            <td class="fw-semibold" th:text="${r.resourceName}">Urea</td>
+                            <td th:text="${r.resourceCategory}">Fertilizers</td>
+                            <td th:text="${r.quantity} + ' ' + ${r.unit}">50 kg</td>
+                            <td>
+                                <span th:if="${r.lowStock}" class="badge bg-warning text-dark">Low Stock</span>
+                                <span th:unless="${r.lowStock}" class="badge bg-success-subtle text-success-emphasis">In Stock</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 8. Yield & Harvest Reports -->
+            <section class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Yield &amp; Harvest Reports</h2>
+                    <div class="d-flex gap-2 no-print">
+                        <a th:href="@{/harvests/add}" class="btn btn-farm-primary btn-sm">+ Record Harvest</a>
+                        <a th:href="@{/reports/export/harvests(keyword=${keyword},startDate=${startDate},endDate=${endDate})}"
+                           class="btn btn-farm-outline btn-sm">
+                            <i class="bi bi-download me-1"></i> Export CSV
+                        </a>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(harvests)}" class="text-muted small">No harvest records found.</div>
+                <div th:unless="${#lists.isEmpty(harvests)}" class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr><th>ID</th><th>Farm</th><th>Crop</th><th>Harvest Date</th><th>Quantity</th><th>Quality</th><th>Remarks</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${harvests}">
+                            <td th:text="'#' + ${h.id}">#1</td>
+                            <td th:text="${h.farm.farmName}">Farm</td>
+                            <td class="fw-semibold" th:text="${h.crop.cropName}">Wheat</td>
+                            <td th:text="${h.harvestDate}">2026-12-03</td>
+                            <td class="fw-bold text-success" th:text="${h.harvestQuantity} + ' ' + ${h.unit}">30 Quintal</td>
+                            <td th:text="${h.quality}">Grade A</td>
+                            <td th:text="${h.remarks != null ? h.remarks : '-'}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4 no-print">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 6: Reports &amp; Analytics</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Chart.js Data Bridge -->
+<script th:inline="javascript">
+    window.REPORT_CHARTS = {
+        incomeTotal: /*[[${chartIncomeTotal}]]*/ 0,
+        expenseTotal: /*[[${chartExpenseTotal}]]*/ 0,
+        cropLabels: /*[[${cropChartLabels}]]*/ [],
+        cropValues: /*[[${cropChartValues}]]*/ [],
+        activityLabels: /*[[${activityChartLabels}]]*/ [],
+        activityValues: /*[[${activityChartValues}]]*/ [],
+        resourceLabels: /*[[${resourceChartLabels}]]*/ [],
+        resourceValues: /*[[${resourceChartValues}]]*/ [],
+        harvestLabels: /*[[${harvestChartLabels}]]*/ [],
+        harvestValues: /*[[${harvestChartValues}]]*/ []
+    };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/reports.js}" src="/js/reports.js"></script>
+</body>
+</html>

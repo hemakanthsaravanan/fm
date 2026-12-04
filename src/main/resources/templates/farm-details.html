@@ -1,0 +1,268 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${farm.farmName} + ' | ' + ${brandName}">Farm Details | AgriTrack Digital Farm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/farmer.css}" href="/css/farmer.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="">
+</head>
+<body>
+
+<div class="dashboard-wrapper d-flex min-vh-100">
+
+    <!-- Sidebar -->
+    <aside th:replace="~{fragments/sidebar :: sidebar('farms')}"></aside>
+
+    <!-- Main Area -->
+    <div class="dashboard-main flex-grow-1 d-flex flex-column">
+
+        <header class="dashboard-topbar sticky-top">
+            <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-farm-outline btn-sm d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#dashboardSidebar"
+                            aria-controls="dashboardSidebar"
+                            aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 fw-bold mb-0 text-success-emphasis">Farm Details</h1>
+                        <div class="small text-muted d-none d-md-block">Module 2 &bull; Farm Profile &amp; Linked Crops</div>
+                    </div>
+                </div>
+
+                <a th:href="@{/farms}" href="/farms" class="btn btn-farm-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+            <div class="farmer-card p-3 p-md-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                    <div>
+                        <span class="farmer-id-badge mb-2" th:text="'Farm ID: #' + ${farm.id}">Farm ID: #1</span>
+                        <h2 class="h4 fw-bold mb-0" th:text="${farm.farmName}">Farm Name</h2>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/farm-map(farmId=${farm.id})}" class="btn btn-farm-outline btn-sm">
+                            <i class="bi bi-map me-1"></i> View on Map
+                        </a>
+                        <a th:href="@{/farms/edit/{id}(id=${farm.id})}" class="btn btn-farm-primary btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Farm
+                        </a>
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteFarmModal">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Registered Farmer</div>
+                            <div class="farmer-detail-value">
+                                <a th:href="@{/farmers/{id}(id=${farm.farmer.id})}"
+                                   class="text-success-emphasis text-decoration-none"
+                                   th:text="${farm.farmer.fullName} + ' (#' + ${farm.farmer.id} + ')'">Farmer Name</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Total Land Area</div>
+                            <div class="farmer-detail-value" th:text="${farm.totalLandArea} + ' ' + ${farm.landAreaUnit}">5.00 Acre</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Registration Date</div>
+                            <div class="farmer-detail-value" th:text="${farm.registrationDate}">2026-12-02</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Farm Location</div>
+                            <div class="farmer-detail-value" th:text="${farm.location}">Location</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Village</div>
+                            <div class="farmer-detail-value" th:text="${farm.village}">Village</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">District / State</div>
+                            <div class="farmer-detail-value" th:text="${farm.district} + ', ' + ${farm.state}">District, State</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Soil Type</div>
+                            <div class="farmer-detail-value" th:text="${farm.soilType}">Loamy</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Irrigation Type</div>
+                            <div class="farmer-detail-value" th:text="${farm.irrigationType}">Drip</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Water Source</div>
+                            <div class="farmer-detail-value" th:text="${farm.waterSource}">Borewell</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Farm Description</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${farm.description != null ? farm.description : 'No description provided'}">Description</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Latitude</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${farm.latitude != null ? farm.latitude : 'Not set'}">Not set</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="farmer-detail-item">
+                            <div class="farmer-detail-label">Longitude</div>
+                            <div class="farmer-detail-value"
+                                 th:text="${farm.longitude != null ? farm.longitude : 'Not set'}">Not set</div>
+                        </div>
+                    </div>
+                    <div class="col-12" th:if="${farm.latitude != null and farm.longitude != null}">
+                        <div id="farmDetailMap" style="height: 280px; border-radius: 0.75rem; border: 1px solid #cde6d6;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crops on this Farm -->
+            <div class="farmer-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h3 class="h5 fw-bold mb-0">Crops Registered on This Farm</h3>
+                    <a th:href="@{/crops/add}" class="btn btn-farm-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i> Add Crop
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(farmCrops)}" class="text-muted small">
+                    No crops registered for this farm yet.
+                </div>
+                <div th:unless="${#lists.isEmpty(farmCrops)}" class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 farmer-table">
+                        <thead>
+                        <tr>
+                            <th>Crop ID</th>
+                            <th>Crop Name</th>
+                            <th>Season</th>
+                            <th>Area</th>
+                            <th>Status</th>
+                            <th class="text-end">View</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${farmCrops}">
+                            <td><span class="farmer-id-badge" th:text="'#' + ${c.id}">#1</span></td>
+                            <td class="fw-semibold" th:text="${c.cropName} + ' (' + ${c.cropVariety} + ')'">Wheat</td>
+                            <td th:text="${c.season}">Rabi</td>
+                            <td th:text="${c.cultivatedArea} + ' ' + ${c.areaUnit}">2.00 Acre</td>
+                            <td th:text="${c.cropStatus}">Growing</td>
+                            <td class="text-end">
+                                <a th:href="@{/crops/{id}(id=${c.id})}" class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer py-3 px-3 px-lg-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; <span th:text="${currentYear}">2026</span> <strong class="text-success-emphasis" th:text="${brandName}">AgriTrack Digital Farm</strong></span>
+                <span>Module 2: Farm &amp; Crop Management</span>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteFarmModal" tabindex="-1" aria-labelledby="deleteFarmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteFarmModalLabel">Confirm Delete Farm</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete farm <strong th:text="${farm.farmName} + ' (#' + ${farm.id} + ')'">this farm</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/farms/delete/{id}(id=${farm.id})}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete Farm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", () => {
+        const el = document.getElementById("farmDetailMap");
+        const lat = /*[[${farm.latitude}]]*/ null;
+        const lng = /*[[${farm.longitude}]]*/ null;
+        const name = /*[[${farm.farmName}]]*/ "Farm";
+        if (!el || lat === null || lng === null || typeof L === "undefined") return;
+
+        const normal = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            subdomains: ["a", "b", "c"],
+            maxNativeZoom: 19,
+            maxZoom: 22,
+            attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors"
+        });
+        const sat = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+                maxNativeZoom: 19,
+                maxZoom: 22,
+                attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+            }
+        );
+        const map = L.map(el, { center: [lat, lng], zoom: 14, maxZoom: 22, layers: [normal] });
+        L.control.layers({ "Normal Map": normal, "Satellite View": sat }).addTo(map);
+        L.marker([lat, lng]).addTo(map).bindPopup(`<strong>${name}</strong>`).openPopup();
+    });
+</script>
+</body>
+</html>
